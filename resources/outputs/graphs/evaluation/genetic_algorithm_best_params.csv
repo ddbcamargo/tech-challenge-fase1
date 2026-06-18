@@ -1,0 +1,4 @@
+model_key,experiment_name,best_score,accuracy,recall,f1_score,n_neighbors,weights,metric,p,solver,l1_ratio,C,max_iter,class_weight,n_estimators,max_depth,min_samples_split,min_samples_leaf,criterion,max_features
+knn,experiment_01,0.9608848376495435,0.9758241758241758,0.9470588235294117,0.9669669669669669,3.0,uniform,manhattan,1.0,,,,,,,,,,,
+logistic_regression,experiment_01,0.9652181306213424,0.9758241758241758,0.9588235294117647,0.9673590504451038,,,,,saga,0.75,1.0,5000.0,balanced,,,,,,
+random_forest,experiment_02,0.9634242454378201,0.9736263736263736,0.9588235294117647,0.9644970414201184,,,,,,,,,,300.0,20.0,3.0,1.0,entropy,sqrt

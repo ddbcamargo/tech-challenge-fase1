@@ -65,15 +65,44 @@ class PlotHelper:
     ) -> None:
         PlotHelper.ensure_output_dir(output_dir)
 
-        df_plot = metrics_df.set_index("model_name")
+        df_plot = metrics_df.copy()
 
-        ax = df_plot.plot(kind="bar", figsize=(10, 6))
-        ax.set_title("Comparação de Métricas entre Modelos")
-        ax.set_xlabel("Modelo")
-        ax.set_ylabel("Score")
-        ax.set_ylim(0.0, 1.05)
-        plt.xticks(rotation=0)
-        plt.legend(["Accuracy", "Recall", "F1-Score"])
+        df_plot["model_label"] = (
+            df_plot["model_name"]
+            .str.replace(" - GridSearchCV", "\nGridSearchCV", regex=False)
+            .str.replace(" - Genetic Algorithm", "\nGenetic Algorithm", regex=False)
+        )
+
+        melted_df = df_plot.melt(
+            id_vars=["model_label"],
+            value_vars=["accuracy", "recall", "f1_score"],
+            var_name="metric",
+            value_name="score",
+        )
+
+        metric_labels = {
+            "accuracy": "Accuracy",
+            "recall": "Recall",
+            "f1_score": "F1-Score",
+        }
+
+        melted_df["metric"] = melted_df["metric"].map(metric_labels)
+
+        plt.figure(figsize=(12, 8))
+
+        sns.barplot(
+            data=melted_df,
+            y="model_label",
+            x="score",
+            hue="metric",
+            orient="h",
+        )
+
+        plt.title("Comparação de Métricas entre Modelos")
+        plt.xlabel("Score")
+        plt.ylabel("Modelo")
+        plt.xlim(0.0, 1.05)
+        plt.legend(title="Métrica", loc="lower right")
         plt.tight_layout()
         plt.savefig(output_dir / "metrics_comparison.png")
         plt.close()
@@ -125,4 +154,62 @@ class PlotHelper:
             bbox_inches="tight",
             dpi=300,
         )
+        plt.close()
+
+    @staticmethod
+    def plot_fitness_evolution(
+        history_df: pd.DataFrame,
+        output_dir: Path,
+    ) -> None:
+        PlotHelper.ensure_output_dir(output_dir)
+
+        plt.figure(figsize=(12, 6))
+
+        sns.lineplot(
+            data=history_df,
+            x="generation",
+            y="best_fitness",
+            hue="model_key",
+            style="experiment_name",
+            marker="o",
+        )
+
+        min_fitness = history_df["best_fitness"].min()
+        max_fitness = history_df["best_fitness"].max()
+
+        plt.title("Evolução do Fitness por Geração")
+        plt.xlabel("Geração")
+        plt.ylabel("Melhor Fitness")
+        plt.ylim(
+            max(0.0, min_fitness - 0.01),
+            min(1.0, max_fitness + 0.01),
+        )
+        plt.legend(title="Modelo / Experimento")
+        plt.tight_layout()
+        plt.savefig(output_dir / "genetic_algorithm_fitness_evolution.png")
+        plt.close()
+        
+    @staticmethod
+    def plot_optimization_method_comparison(
+        metrics_df: pd.DataFrame,
+        output_dir: Path,
+    ) -> None:
+        PlotHelper.ensure_output_dir(output_dir)
+
+        plt.figure(figsize=(10, 6))
+
+        sns.barplot(
+            data=metrics_df,
+            x="model_key",
+            y="f1_score",
+            hue="optimization_method",
+        )
+
+        plt.title("Comparação de F1-Score por Método de Otimização")
+        plt.xlabel("Modelo")
+        plt.ylabel("F1-Score")
+        plt.ylim(0.0, 1.05)
+        plt.legend(title="Método")
+        plt.tight_layout()
+        plt.savefig(output_dir / "optimization_method_f1_comparison.png")
         plt.close()
