@@ -8,6 +8,7 @@ from src.ml.genetic_algorithm.fitness import FitnessCalculator
 from src.ml.genetic_algorithm.mutation import Mutation
 from src.ml.genetic_algorithm.search_space import ModelSearchSpace
 from src.ml.genetic_algorithm.tournament_selection import TournamentSelection
+from src.shared.monitoring.logger import LoggerFactory
 
 
 class GeneticOptimizer:
@@ -21,6 +22,10 @@ class GeneticOptimizer:
         mutation_rate: float = 0.1,
         random_state: int = 42,
     ) -> None:
+        self.logger = LoggerFactory.create_logger(
+            name="genetic_optimizer",
+            log_file="genetic_algorithm.log",
+        )
         self.population_size = population_size
         self.generations = generations
         self.cv = cv
@@ -52,6 +57,13 @@ class GeneticOptimizer:
             )
 
             best_chromosome = self.get_best_chromosome(population)
+            
+            self.logger.info(
+                "Geração GA avaliada | generation=%s | best_fitness=%.4f | best_genes=%s",
+                generation,
+                best_chromosome.fitness,
+                best_chromosome.genes,
+            )
 
             history.append(
                 {

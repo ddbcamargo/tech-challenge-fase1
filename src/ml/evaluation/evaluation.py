@@ -6,10 +6,15 @@ from src.ml.pipeline.step import Step
 from src.shared.config.paths import EVALUATION_GRAPHS_DIR
 from src.shared.utils.plot_helper import PlotHelper
 from src.shared.utils.print_helper import PrintHelper
+from src.shared.monitoring.logger import LoggerFactory
 
 
 class Evaluation(Step):
     def __init__(self, output_dir: Path = EVALUATION_GRAPHS_DIR) -> None:
+        self.logger = LoggerFactory.create_logger(
+            name="evaluation",
+            log_file="evaluation.log",
+        )
         self.output_dir = output_dir
 
     def execute(self, context: PipelineContext) -> PipelineContext:
@@ -45,7 +50,11 @@ class Evaluation(Step):
 
         PrintHelper.print_metrics_summary(metrics_df)
 
-        print(f"\nGráficos de avaliação salvos em: {self.output_dir}")
+        self.logger.info(
+            "Avaliação concluída | total_results=%s | output_dir=%s",
+            len(results),
+            self.output_dir,
+        )
 
         return context
 

@@ -12,10 +12,16 @@ from src.ml.preprocessing.preprocessing import Preprocessing
 from src.ml.tuning.knn_tune import KNNTune
 from src.ml.tuning.logistic_regression_tune import LogisticRegressionTune
 from src.ml.tuning.random_forest_tune import RandomForestTune
+from src.shared.monitoring.logger import LoggerFactory
+from src.shared.monitoring.performance_tracker import PerformanceTracker
 
 
 class MachineLearningPipeline:
     def __init__(self) -> None:
+        self.logger = LoggerFactory.create_logger(
+            name="ml_pipeline",
+            log_file="ml_pipeline.log",
+        )
         self.context = PipelineContext()
         self.steps: list[Step] = [
             ExploratoryDataAnalysis(),
@@ -28,29 +34,27 @@ class MachineLearningPipeline:
             ## 3 experimentos com diferentes configurações do algoritmo genético
             GeneticAlgorithm(
                 experiment_name="experiment_01",
-                population_size=20,
-                generations=20,
+                population_size=10,
+                generations=10,
                 tournament_size=3,
                 crossover_rate=0.8,
-                mutation_rate=0.10,
+                mutation_rate=0.1,
             ),
-
             GeneticAlgorithm(
                 experiment_name="experiment_02",
-                population_size=40,
-                generations=30,
+                population_size=20,
+                generations=15,
                 tournament_size=3,
-                crossover_rate=0.85,
-                mutation_rate=0.15,
+                crossover_rate=0.8,
+                mutation_rate=0.2,
             ),
-
             GeneticAlgorithm(
                 experiment_name="experiment_03",
-                population_size=60,
-                generations=40,
+                population_size=30,
+                generations=20,
                 tournament_size=5,
-                crossover_rate=0.9,
-                mutation_rate=0.20,
+                crossover_rate=0.7,
+                mutation_rate=0.3,
             ),
 
             ## GRID_SEARCH (TECH CHALLENGE FASE 1)
@@ -93,7 +97,22 @@ class MachineLearningPipeline:
         ]
 
     def run(self) -> PipelineContext:
+        self.logger.info("Iniciando pipeline de Machine Learning")
+
         for step in self.steps:
-            self.context = step.execute(self.context)
+            step_name = step.__class__.__name__
+
+            self.logger.info("Iniciando etapa: %s", step_name)
+
+            with PerformanceTracker() as tracker:
+                self.context = step.execute(self.context)
+
+            self.logger.info(
+                "Etapa concluída: %s | duration_ms=%.2f",
+                step_name,
+                tracker.elapsed_ms,
+            )
+
+        self.logger.info("Pipeline de Machine Learning finalizado")
 
         return self.context

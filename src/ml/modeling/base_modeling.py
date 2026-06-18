@@ -8,6 +8,7 @@ from sklearn.metrics import (
 from src.ml.pipeline.pipeline_context import PipelineContext
 from src.ml.pipeline.step import Step
 from src.shared.utils.print_helper import PrintHelper
+from src.shared.monitoring.logger import LoggerFactory
 
 
 class BaseModeling(Step):
@@ -21,6 +22,10 @@ class BaseModeling(Step):
         optimization_method: str = "grid_search",
         display_suffix: str = "GridSearchCV",
     ) -> None:
+        self.logger = LoggerFactory.create_logger(
+            name="modeling",
+            log_file="modeling.log",
+        )
         self.result_source = result_source
         self.optimization_method = optimization_method
         self.display_suffix = display_suffix
@@ -42,6 +47,15 @@ class BaseModeling(Step):
         metrics["requires_scaler"] = self.REQUIRES_SCALER
 
         context.modeling_results.append(metrics)
+
+        self.logger.info(
+            "Modelo avaliado | model=%s | method=%s | accuracy=%.4f | recall=%.4f | f1_score=%.4f",
+            metrics["model_name"],
+            self.optimization_method,
+            metrics["accuracy"],
+            metrics["recall"],
+            metrics["f1_score"],
+        )
 
         return context
 

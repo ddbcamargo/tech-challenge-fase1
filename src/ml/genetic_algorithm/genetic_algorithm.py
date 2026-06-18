@@ -7,6 +7,7 @@ from src.ml.genetic_algorithm.search_space import ModelSearchSpace, SearchSpace
 from src.ml.pipeline.pipeline_context import PipelineContext
 from src.ml.pipeline.step import Step
 from src.shared.utils.print_helper import PrintHelper
+from src.shared.monitoring.logger import LoggerFactory
 
 
 class GeneticAlgorithm(Step):
@@ -21,6 +22,10 @@ class GeneticAlgorithm(Step):
         cv: int = 5,
         random_state: int = 42,
     ) -> None:
+        self.logger = LoggerFactory.create_logger(
+            name="genetic_algorithm",
+            log_file="genetic_algorithm.log",
+        )
         self.experiment_name = experiment_name
         self.population_size = population_size
         self.generations = generations
@@ -68,6 +73,18 @@ class GeneticAlgorithm(Step):
         estimator: Any,
         search_space: ModelSearchSpace,
     ) -> None:
+        self.logger.info(
+            "Iniciando experimento GA | experiment=%s | model=%s | population_size=%s | "
+            "generations=%s | tournament_size=%s | crossover_rate=%.2f | mutation_rate=%.2f",
+            self.experiment_name,
+            model_key,
+            self.population_size,
+            self.generations,
+            self.tournament_size,
+            self.crossover_rate,
+            self.mutation_rate,
+        )
+        
         x_train_key = "x_train_scaled" if search_space.requires_scaler else "x_train"
 
         optimizer = GeneticOptimizer(
@@ -119,6 +136,15 @@ class GeneticAlgorithm(Step):
             model_name=f"{model_key}_{self.experiment_name}",
             best_params=result["best_params"],
             best_score=result["best_score"],
+        )
+        
+        self.logger.info(
+            "Experimento GA concluído | experiment=%s | model=%s | best_score=%.4f | "
+            "best_params=%s",
+            self.experiment_name,
+            model_key,
+            result["best_score"],
+            result["best_params"],
         )
 
     def select_best_result(

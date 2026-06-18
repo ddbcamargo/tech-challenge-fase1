@@ -16,3 +16,5 @@ MODELS_DIR: Path = BASE_DIR / "models"
 ML_MODELS_DIR: Path = MODELS_DIR / "ml"
 
 DEFAULT_DATASET_PATH: Path = DATA_DIR / "breast_cancer.csv"
+
+LOGS_DIR: Path = OUTPUTS_DIR / "logs"
