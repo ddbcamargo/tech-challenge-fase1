@@ -1,9 +1,17 @@
 # 🧠 Breast Cancer Classification - Machine Learning
 
+## 📌 Visão Geral
+
+Este projeto implementa um pipeline completo de Machine Learning para classificação de tumores como **benignos** ou **malignos**, utilizando dados clínicos do dataset Breast Cancer.
+
+Na Fase 2, o projeto foi expandido com uma etapa de **Algoritmo Genético** para otimização de hiperparâmetros, permitindo comparar os modelos otimizados via **GridSearchCV** com os modelos otimizados por uma abordagem evolutiva.
+
+Além disso, o projeto conta com logging estruturado e tracking de desempenho local para acompanhar a execução do pipeline, os experimentos do Algoritmo Genético e a inferência realizada pela API.
+
 ## ▶️ Como executar o projeto
 ### 🔹 1. Clonar o repositório
 ````
-git clone git@github.com:ddbcamargo/tech-challenge-fase1.git
+git clone git@github.com:ddbcamargo/tech-challenge-fase2.git
 ````
 
 ### 🔹 2. Criar ambiente virtual
@@ -149,8 +157,9 @@ src/
 ├── ml/
 │   ├── eda/
 │   ├── preprocessing/
-│   ├── modeling/
 │   ├── tuning/
+│   ├── genetic_algorithm/
+│   ├── modeling/
 │   ├── evaluation/
 │   ├── explainability/
 │   ├── pipeline/
@@ -190,6 +199,20 @@ Ajuste de hiperparâmetros com:
 
 👉 Mais detalhes em [README.md](src/ml/tuning/README.md)
 
+#### 🔹 Genetic Algorithm
+Otimização evolutiva de hiperparâmetros com:
+
+- Codificação dos hiperparâmetros como genes
+- Criação de população inicial
+- Seleção por torneio
+- Crossover uniforme
+- Mutação
+- Função fitness baseada em F1-score, recall e accuracy
+- Execução de 3 experimentos com configurações diferentes
+- Comparação com os resultados obtidos via GridSearchCV
+
+👉 Mais detalhes em [README.md](src/ml/genetic_algorithm/README.md)
+
 #### 🔹 Evaluation
 Métricas utilizadas:
 - Accuracy
@@ -206,7 +229,7 @@ Métricas utilizadas:
 👉 Mais detalhes em [README.md](src/ml/explainability/README.md)
 
 #### 🔹 Pipeline
-- Orquestração das etapas (EDA → Preprocessing → Tuning → Modeling → Evaluation → Explainability → Inference)
+- Orquestração das etapas (EDA → Preprocessing → Tuning → Genetic Algorithm → Modeling → Evaluation → Explainability → Inference)
 - `Step` (contrato abstrato) + `PipelineContext` (estado compartilhado)
 - `MachineLearningPipeline` como executor principal
 
@@ -285,6 +308,26 @@ Incluindo:
 - feature importance
 - SHAP plots
 - resultados dos modelos
+- gráficos de evolução do fitness do Algoritmo Genético
+- comparação entre GridSearchCV e Algoritmo Genético
+- melhores hiperparâmetros encontrados pelo GA
+- logs de execução e desempenho
+
+## Monitoramento, Logging e Escalabilidade
+
+A implementação em nuvem não foi realizada nesta fase.
+Porém, o projeto foi preparado com logs estruturados e tracking de desempenho local.
+
+Foram monitorados:
+- tempo de execução de cada etapa do pipeline;
+- duração dos experimentos do algoritmo genético;
+- melhor fitness por geração;
+- melhores hiperparâmetros encontrados;
+- métricas finais dos modelos;
+- geração de gráficos e relatórios;
+- tempo de inferência da API.
+
+Como estratégia de escalabilidade futura, a API poderia ser containerizada e implantada em serviços como Azure Container Apps, AWS ECS, Google Cloud Run ou App Service, utilizando autoscaling baseado em CPU, memória ou quantidade de requisições.
 
 ---
 
@@ -306,6 +349,7 @@ Incluindo:
 - [Preprocessing](src/ml/preprocessing/README.md)
 - [Modeling](src/ml/modeling/README.md)
 - [Tuning](src/ml/tuning/README.md)
+- [Genetic Algorithm](src/ml/genetic_algorithm/README.md)
 - [Evaluation](src/ml/evaluation/README.md)
 - [Explainability](src/ml/explainability/README.md)
 - [Pipeline](src/ml/pipeline/README.md)

@@ -2,13 +2,19 @@ from flask import Blueprint, jsonify, request
 
 from src.api.schemas.predict_schema import validate_predict_payload
 from src.api.services.prediction_service import PredictionService
-
+from src.shared.monitoring.logger import LoggerFactory
+from src.shared.monitoring.performance_tracker import PerformanceTracker
 
 predict_bp = Blueprint("predict", __name__)
+logger = LoggerFactory.create_logger(
+    name="predict_route",
+    log_file="api_prediction.log",
+)
 
 
 @predict_bp.post("/predict")
 def predict():
+    logger.info("Requisição recebida | endpoint=/predict")
     payload = request.get_json(silent=True)
 
     cleaned, error = validate_predict_payload(payload)
@@ -19,7 +25,14 @@ def predict():
         return jsonify(response), 400
 
     try:
-        result = PredictionService.predict(cleaned)
+        with PerformanceTracker() as tracker:
+            result = PredictionService.predict(cleaned)
+
+        logger.info(
+            "Requisição finalizada | endpoint=/predict | duration_ms=%.2f",
+            tracker.elapsed_ms,
+        )
+
     except FileNotFoundError:
         return (
             jsonify(
